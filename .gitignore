@@ -1,0 +1,6 @@
+.DS_Store
+References/
+/*.mp4
+/Prototype/*.app/Contents/MacOS/
+/Prototype/*.app/Contents/_CodeSignature/
+dist/

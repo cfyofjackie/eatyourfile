@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EatYourFile — Live Demo</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #141518;
+    --muted: #5c616c;
+    --border: rgba(20, 21, 24, 0.08);
+    --accent: #1c1c1e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1012;
+      --card: #181a1f;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.09);
+      --accent: #f3f4f6;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 56px 20px 80px; }
+  header { text-align: center; margin-bottom: 44px; }
+  h1 { font-size: 44px; letter-spacing: -0.03em; margin: 0 0 10px; }
+  .tagline { font-size: 18px; color: var(--muted); max-width: 600px; margin: 0 auto 24px; }
+  .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 22px; border-radius: 999px;
+    font-size: 14px; font-weight: 600; text-decoration: none;
+    transition: transform .15s ease, opacity .15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); opacity: 0.92; }
+  .btn-primary { background: var(--accent); color: var(--bg); }
+  .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  h2 { font-size: 20px; margin: 48px 0 16px; letter-spacing: -0.01em; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+  }
+  .card video {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    display: block;
+    background: #f5d142;
+    object-fit: cover;
+  }
+  .card .meta { padding: 14px 16px 16px; }
+  .card .title { font-size: 15px; font-weight: 600; margin: 0 0 3px; }
+  .card .desc { font-size: 13px; color: var(--muted); margin: 0; }
+  .center-card { max-width: 480px; margin: 0 auto; }
+  footer {
+    text-align: center;
+    margin-top: 56px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>EatYourFile</h1>
+      <p class="tagline">A lively macOS desktop companion that eats your screenshots, videos, and files for quick temporary storage.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/cfyofjackie/eatyourfile/releases/latest">Download for macOS (.dmg)</a>
+        <a class="btn btn-secondary" href="https://github.com/cfyofjackie/eatyourfile">View on GitHub</a>
+      </div>
+    </header>
+
+    <h2>Feature Demos</h2>
+    <div class="grid">
+      <div class="card">
+        <video src="videos/01-feed.mp4" autoplay loop muted playsinline></video>
+        <div class="meta">
+          <p class="title">1. Drag-to-feed</p>
+          <p class="desc">Her mouth opens smoothly as you drag closer, then she gulps everything down.</p>
+        </div>
+      </div>
+      <div class="card">
+        <video src="videos/02-buckets.mp4" autoplay loop muted playsinline></video>
+        <div class="meta">
+          <p class="title">2. Hover stack &amp; 3-bucket shelf</p>
+          <p class="desc">Automatically sorted into Screenshots, Videos, and Files locally.</p>
+        </div>
+      </div>
+      <div class="card">
+        <video src="videos/03-multiselect.mp4" autoplay loop muted playsinline></video>
+        <div class="meta">
+          <p class="title">3. Multi-select drawer</p>
+          <p class="desc">Pick multiple items and batch-drag or copy straight into any app.</p>
+        </div>
+      </div>
+      <div class="card">
+        <video src="videos/04-edge.mp4" autoplay loop muted playsinline></video>
+        <div class="meta">
+          <p class="title">4. Edge tucking</p>
+          <p class="desc">Right-click to tuck her onto the screen edge and summon back in one click.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="center-card" style="margin-top: 20px;">
+      <div class="card">
+        <video src="videos/05-finder.mp4" autoplay loop muted playsinline></video>
+        <div class="meta">
+          <p class="title">5. Open directly in Finder</p>
+          <p class="desc">Everything stays as plain local files on your Mac — nothing ever leaves your device.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2>Idle Animations</h2>
+    <div class="grid">
+      <div class="card">
+        <video src="videos/06-ds-tilt.mp4" autoplay loop muted playsinline></video>
+        <div class="meta">
+          <p class="title">Head-tilt smile</p>
+          <p class="desc">Playful 2K micro-idle played every few seconds while resting.</p>
+        </div>
+      </div>
+      <div class="card">
+        <video src="videos/07-ds-nod.mp4" autoplay loop muted playsinline></video>
+        <div class="meta">
+          <p class="title">Sleepy nod</p>
+          <p class="desc">Occasionally dozes off with a gentle nod.</p>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      100% local &amp; private · Built with Swift, AppKit &amp; SwiftUI ·
+      <a href="https://github.com/cfyofjackie/eatyourfile">GitHub</a>
+    </footer>
+  </div>
+</body>
+</html>
