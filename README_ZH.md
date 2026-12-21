@@ -23,7 +23,6 @@
 
 <p>
   <a href="#下载与上手"><strong>下载 macOS 版</strong></a> ·
-  <a href="https://cfyofjackie.github.io/eatyourfile/"><strong>自动播放演示页</strong></a> ·
   <a href="#功能演示">功能演示</a> ·
   <a href="#从源码构建">从源码构建</a>
 </p>
@@ -65,8 +64,6 @@
 <p align="right"><a href="#readme-top">回到顶部 ⬆️</a></p>
 
 ## 功能演示
-
-> 想看无边框自动循环播放的丝滑效果？打开 **[自动播放演示页](https://cfyofjackie.github.io/eatyourfile/)**。
 
 ### 1. 距离感应拖入投喂
 

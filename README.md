@@ -23,7 +23,6 @@ A lively macOS desktop companion that eats your screenshots, videos, and files f
 
 <p>
   <a href="#download--quick-start"><strong>Download for macOS</strong></a> ·
-  <a href="https://cfyofjackie.github.io/eatyourfile/"><strong>Live Autoplay Demo</strong></a> ·
   <a href="#demos">Demos</a> ·
   <a href="#build-from-source">Build from Source</a>
 </p>
@@ -65,8 +64,6 @@ Built natively with **Swift**, **AppKit**, and **SwiftUI** with zero third-party
 <p align="right"><a href="#readme-top">Back to top ⬆️</a></p>
 
 ## Demos
-
-> Prefer smooth borderless autoplay? Open the **[Live Autoplay Demo Page](https://cfyofjackie.github.io/eatyourfile/)**.
 
 ### 1. Drag-to-feed with distance-reactive mouth
 
