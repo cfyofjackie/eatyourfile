@@ -96,7 +96,7 @@ private struct GitHubReleaseResponse: Decodable {
     static let defaultReleasesPage = URL(string: "https://github.com/cfyofjackie/eatyourfile/releases/latest")!
     private static let latestReleaseAPI = URL(string: "https://api.github.com/repos/cfyofjackie/eatyourfile/releases/latest")!
     private static let executableName = "EatYourFile"
-    private static let fallbackVersion = "0.1.1"
+    private static let fallbackVersion = "0.1.2"
 
     @Published private(set) var state: UpdateState = .idle
     @Published private(set) var lastCheckedAt: Date?

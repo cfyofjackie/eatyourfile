@@ -20,7 +20,7 @@
 | `Prototype/ScreenshotLibrary.swift` / `ScreenshotCollection.swift` | 三桶扫描、旧 UUID 截图迁移、废纸篓与撤销恢复（含符号链接与目录边界校验） |
 | `Prototype/ScreenshotImport.swift` / `ScreenshotClipboard.swift` / `ScreenshotThumbnail.swift` | 拖入/FilePromise 导入、剪贴板读取、图片与视频首帧异步缩略图 |
 | `Prototype/IdlePlayback.swift` / `PetWindowPlacement.swift` / `StoredItem.swift` | 12fps 待机动画权重调度、窗口位置、三桶数据模型 |
-| `Prototype/EatYourFile.app/Contents/Info.plist` | 应用元信息与版本号（`0.1.1`） |
+| `Prototype/EatYourFile.app/Contents/Info.plist` | 应用元信息与版本号（`0.1.2`） |
 | `Prototype/EatYourFile.app/Contents/Resources/` | 角色立绘与 2K 透明精灵图帧 |
 | `docs/index.html` + `docs/videos/` | GitHub Pages 自动播放演示页（7 段 H.264 MP4，合计 2.9 MB） |
 | `docs/assets/` | `shot-settings-glass.png` 与 `social-preview.png`（`1280×640`） |

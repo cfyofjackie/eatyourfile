@@ -25,7 +25,7 @@ enum ScreenshotStackStyle: Int, CaseIterable {
 extension StorageBucket {
     var displayTitle: String {
         switch self {
-        case .screenshots: return "截图"
+        case .screenshots: return "图片"
         case .videos: return "视频"
         case .files: return "文件"
         }
@@ -40,7 +40,7 @@ extension StorageBucket {
 
     var emptyTitle: String {
         switch self {
-        case .screenshots: return "暂无截图"
+        case .screenshots: return "暂无图片"
         case .videos: return "暂无视频"
         case .files: return "暂无文件"
         }
@@ -56,7 +56,7 @@ extension StorageBucket {
 
     var folderTitle: String {
         switch self {
-        case .screenshots: return "截图文件夹"
+        case .screenshots: return "图片文件夹"
         case .videos: return "视频文件夹"
         case .files: return "文件夹"
         }
