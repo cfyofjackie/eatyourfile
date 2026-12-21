@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 private let canvas = NSRect(x: 0, y: 0, width: 240, height: 250)
 
@@ -118,7 +119,10 @@ final class FeedingView: NSView, NSMenuDelegate {
         panel.contentView = makeEdgeHandleContent(theme: settings.surfaceTheme)
         return panel
     }()
+    private let updater = AppUpdater()
+    private var updatePanel: NSPanel?
     private lazy var settings = PetSettings(
+        updater: updater,
         onPaste: { [weak self] in self?.paste(nil) },
         onOpenFolder: { [weak self] in self?.openScreenshotFolder() },
         onStackStyleChange: { [weak self] style in self?.stack.stackStyle = style },
@@ -170,6 +174,14 @@ final class FeedingView: NSView, NSMenuDelegate {
         let ticker = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] _ in self?.tick() }
         RunLoop.main.add(ticker, forMode: .common)
         timer = ticker
+
+        updater.onUpdateDiscovered = { [weak self] _ in
+            self?.showUpdateBubble()
+        }
+        updater.onUpdateReadyToRestart = { [weak self] _ in
+            self?.showUpdateBubble()
+        }
+        updater.startAutomaticChecks()
     }
 
     required init?(coder: NSCoder) { nil }
@@ -183,6 +195,8 @@ final class FeedingView: NSView, NSMenuDelegate {
     @objc private func stopEventHandling() {
         timer?.invalidate()
         timer = nil
+        updater.stop()
+        hideUpdateBubble()
         invalidateFeedingPreview()
         stopWatchingClicksOutsideSelection()
     }
@@ -236,6 +250,78 @@ final class FeedingView: NSView, NSMenuDelegate {
     private func applySurfaceTheme(_ theme: PetSurfaceTheme) {
         stack.surfaceTheme = theme
         edgePanel.contentView = makeEdgeHandleContent(theme: theme)
+        if updatePanel?.isVisible == true {
+            showUpdateBubble()
+        }
+    }
+
+    private func showUpdateBubble() {
+        guard !isTuckedAtEdge, let window else { return }
+        let view = PetUpdateBubbleView(
+            updater: updater,
+            surfaceTheme: settings.surfaceTheme,
+            onDismiss: { [weak self] in self?.hideUpdateBubble() }
+        )
+        let hosting = NSHostingView(rootView: view)
+        hosting.frame = NSRect(origin: .zero, size: hosting.fittingSize)
+
+        let panel = updatePanel ?? {
+            let p = NSPanel(
+                contentRect: hosting.frame,
+                styleMask: [.borderless, .nonactivatingPanel],
+                backing: .buffered,
+                defer: false
+            )
+            p.title = "软件更新"
+            p.isOpaque = false
+            p.backgroundColor = .clear
+            p.hasShadow = true
+            p.hidesOnDeactivate = false
+            p.level = .floating
+            p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+            return p
+        }()
+        updatePanel = panel
+        panel.contentView = hosting
+        panel.setContentSize(hosting.fittingSize)
+
+        let workArea = (window.screen ?? NSScreen.main)?.visibleFrame ?? window.frame
+        let size = panel.frame.size
+        let onRightHalf = window.frame.midX >= workArea.midX
+        let leftX = window.frame.minX - size.width + 10
+        let rightX = window.frame.maxX - 10
+        let preferredX = onRightHalf
+            ? (leftX >= workArea.minX ? leftX : rightX)
+            : (rightX + size.width <= workArea.maxX ? rightX : leftX)
+        let origin = NSPoint(
+            x: max(workArea.minX + 8, min(preferredX, workArea.maxX - size.width - 8)),
+            y: max(workArea.minY + 8, min(window.frame.maxY - size.height - 8, workArea.maxY - size.height - 8))
+        )
+        panel.setFrameOrigin(origin)
+        panel.orderFrontRegardless()
+    }
+
+    private func hideUpdateBubble() {
+        updatePanel?.orderOut(nil)
+    }
+
+    @objc private func handleUpdateMenuAction() {
+        switch updater.state {
+        case .readyToRestart:
+            updater.restartToUpdate()
+        case .available(let release):
+            if updater.canInstallInPlace && release.zipAssetURL != nil {
+                showUpdateBubble()
+                updater.downloadUpdate()
+            } else {
+                updater.openReleasePage()
+            }
+        case .downloading:
+            showUpdateBubble()
+        default:
+            settings.show()
+            updater.checkForUpdates(userInitiated: true)
+        }
     }
 
     private func menuIcon(_ symbolName: String) -> NSImage? {
@@ -287,6 +373,32 @@ final class FeedingView: NSView, NSMenuDelegate {
         openSettings.target = self
         openSettings.image = menuIcon("gearshape")
 
+        let updateTitle: String
+        let updateIcon: String
+        var updateEnabled = true
+        switch updater.state {
+        case .available(let release):
+            updateTitle = "发现新版本 \(release.version.displayString)…"
+            updateIcon = "arrow.down.circle"
+        case .downloading(_, let progress):
+            updateTitle = "下载更新中 \(Int((progress * 100).rounded()))%"
+            updateIcon = "arrow.down.circle"
+        case .readyToRestart(let release, _):
+            updateTitle = "重启以更新 (\(release.version.displayString))"
+            updateIcon = "arrow.clockwise.circle"
+        case .checking:
+            updateTitle = "正在检查更新…"
+            updateIcon = "arrow.triangle.2.circlepath"
+            updateEnabled = false
+        default:
+            updateTitle = "检查更新…"
+            updateIcon = "arrow.triangle.2.circlepath"
+        }
+        let updateItem = menu.addItem(withTitle: updateTitle, action: #selector(handleUpdateMenuAction), keyEquivalent: "")
+        updateItem.target = self
+        updateItem.image = menuIcon(updateIcon)
+        updateItem.isEnabled = updateEnabled
+
         menu.addItem(.separator())
 
         let quit = menu.addItem(withTitle: "退出桌宠", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
@@ -307,6 +419,7 @@ final class FeedingView: NSView, NSMenuDelegate {
         guard !isTuckedAtEdge, let window, positionEdgeHandle(for: window) else { return }
         invalidateFeedingPreview()
         closeScreenshots()
+        hideUpdateBubble()
         isTuckedAtEdge = true
         edgeHoverStarted = nil
         edgeHoverArmed = !edgePanel.frame.contains(NSEvent.mouseLocation)

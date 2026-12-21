@@ -78,6 +78,7 @@ final class PetSettings: NSObject, NSWindowDelegate {
     private let onIdlePreview: () -> Void
     private let onThemeChange: (PetSurfaceTheme) -> Void
     private let screenshotCountProvider: () -> Int
+    private let updater: AppUpdater
     private var shortcut: PetShortcut?
     private var shortcutAvailable = true
     private var settingsWindow: SettingsWindow?
@@ -91,6 +92,7 @@ final class PetSettings: NSObject, NSWindowDelegate {
 
     init(
         defaults: UserDefaults = .standard,
+        updater: AppUpdater,
         onPaste: @escaping () -> Void,
         onOpenFolder: @escaping () -> Void,
         onStackStyleChange: @escaping (ScreenshotStackStyle) -> Void,
@@ -99,6 +101,7 @@ final class PetSettings: NSObject, NSWindowDelegate {
         screenshotCountProvider: @escaping () -> Int = { 0 }
     ) {
         preferences = PetPreferences(defaults: defaults)
+        self.updater = updater
         self.onPaste = onPaste
         self.onOpenFolder = onOpenFolder
         self.onStackStyleChange = onStackStyleChange
@@ -209,7 +212,7 @@ final class PetSettings: NSObject, NSWindowDelegate {
         window.isMovableByWindowBackground = true
         window.delegate = self
         window.isReleasedWhenClosed = false
-        window.contentView = NSHostingView(rootView: PetSettingsView(model: model))
+        window.contentView = NSHostingView(rootView: PetSettingsView(model: model, updater: updater))
         window.center()
         updateShortcutControls()
         return window

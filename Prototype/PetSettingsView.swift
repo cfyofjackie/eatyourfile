@@ -50,6 +50,7 @@ final class PetSettingsModel: ObservableObject {
 
 struct PetSettingsView: View {
     @ObservedObject var model: PetSettingsModel
+    @ObservedObject var updater: AppUpdater
     @Environment(\.colorScheme) private var colorScheme
 
     private var isGlass: Bool { model.surfaceTheme == .liquidGlass }
@@ -93,9 +94,13 @@ struct PetSettingsView: View {
 
                 ScrollView(.vertical, showsIndicators: true) {
                     VStack(alignment: .leading, spacing: 14) {
+                        if updater.state.hasActionableUpdate {
+                            updateBanner
+                        }
                         shortcutSection
                         petSection
                         screenshotAndAppearanceSection
+                        updateSection
                     }
                     .padding(.horizontal, 22)
                     .padding(.top, 2)
@@ -317,6 +322,261 @@ struct PetSettingsView: View {
                 PetActionButton("在访达打开", isGlass: isGlass) {
                     model.onOpenFolder()
                 }
+            }
+        }
+    }
+
+    private var updateBanner: some View {
+        PetCardSection("发现新版本", isGlass: isGlass) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .center, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(updateHeadline)
+                            .font(.system(size: 13, weight: .semibold))
+                        Text(updateSubtitle)
+                            .font(.system(size: 11.5))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                    }
+                    Spacer(minLength: 8)
+                    updatePrimaryButton
+                }
+                if case .downloading(_, let progress) = updater.state {
+                    ProgressView(value: progress)
+                        .progressViewStyle(.linear)
+                }
+            }
+        }
+    }
+
+    private var updateSection: some View {
+        PetCardSection("关于与更新", isGlass: isGlass) {
+            VStack(alignment: .leading, spacing: 8) {
+                PetSettingsRow(
+                    "当前版本 \(updater.currentVersion.displayString)",
+                    subtitle: updateSubtitle
+                ) {
+                    HStack(spacing: 7) {
+                        if case .available = updater.state {
+                            PetActionButton("发布页", isGlass: isGlass) {
+                                updater.openReleasePage()
+                            }
+                        }
+                        updatePrimaryButton
+                    }
+                }
+                if case .downloading(_, let progress) = updater.state {
+                    ProgressView(value: progress)
+                        .progressViewStyle(.linear)
+                }
+            }
+        }
+    }
+
+    private var updateHeadline: String {
+        switch updater.state {
+        case .available(let release):
+            return updater.isSimulated ? "发现模拟新版本 \(release.version.displayString)" : "新版本 \(release.version.displayString) 已就绪"
+        case .downloading(let release, let progress):
+            return "正在下载 \(release.version.displayString) · \(Int((progress * 100).rounded()))%"
+        case .readyToRestart(let release, _):
+            return "\(release.version.displayString) 下载完成，重启即可更新"
+        case .checking:
+            return "正在检查更新…"
+        case .upToDate:
+            return "已是最新版本"
+        case .failed(let message):
+            return message
+        case .idle:
+            return "自动检查 GitHub Release"
+        }
+    }
+
+    private var updateSubtitle: String {
+        switch updater.state {
+        case .available(let release):
+            if updater.canInstallInPlace && release.zipAssetURL != nil {
+                return "当前 \(updater.currentVersion.displayString)，可下载并重启自动更新。"
+            }
+            return "当前 \(updater.currentVersion.displayString)，点击前往 GitHub 发布页下载。"
+        case .downloading(_, let progress):
+            return "正在后台下载更新包（\(Int((progress * 100).rounded()))%），完成后可重启替换。"
+        case .readyToRestart:
+            return "更新包已校验通过，点击「重启以更新」会自动替换并重新打开。"
+        case .checking:
+            return "正在连接 GitHub Releases API…"
+        case .upToDate:
+            return updater.isSimulated ? "模拟更新流程已走完。" : "当前已经是最新版本。"
+        case .failed(let message):
+            return message
+        case .idle:
+            return "启动后自动静默检查，每 12 小时复查一次。"
+        }
+    }
+
+    @ViewBuilder
+    private var updatePrimaryButton: some View {
+        switch updater.state {
+        case .checking:
+            PetActionButton("检查中…", isGlass: isGlass) {}
+                .disabled(true)
+        case .available(let release):
+            if updater.canInstallInPlace && release.zipAssetURL != nil {
+                PetActionButton("立即更新", isGlass: isGlass) {
+                    updater.downloadUpdate()
+                }
+            } else {
+                PetActionButton("前往下载", isGlass: isGlass) {
+                    updater.openReleasePage()
+                }
+            }
+        case .downloading:
+            PetActionButton("下载中…", isGlass: isGlass) {}
+                .disabled(true)
+        case .readyToRestart:
+            PetActionButton("重启以更新", isGlass: isGlass) {
+                updater.restartToUpdate()
+            }
+        case .idle, .upToDate, .failed:
+            PetActionButton("检查更新", isGlass: isGlass) {
+                updater.checkForUpdates(userInitiated: true)
+            }
+        }
+    }
+}
+
+struct PetUpdateBubbleView: View {
+    @ObservedObject var updater: AppUpdater
+    let surfaceTheme: PetSurfaceTheme
+    let onDismiss: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var isGlass: Bool { surfaceTheme == .liquidGlass }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 7) {
+                Image(systemName: iconName)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.primary)
+                Text(titleText)
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .lineLimit(1)
+                Spacer(minLength: 4)
+            }
+
+            if case .downloading(_, let progress) = updater.state {
+                ProgressView(value: progress)
+                    .progressViewStyle(.linear)
+            } else {
+                Text(detailText)
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            HStack(spacing: 7) {
+                Spacer(minLength: 0)
+                if case .downloading = updater.state {
+                    PetActionButton("后台下载", isGlass: isGlass) {
+                        onDismiss()
+                    }
+                } else {
+                    PetActionButton("稍后再说", isGlass: isGlass) {
+                        updater.dismissPromptForCurrentRelease()
+                        onDismiss()
+                    }
+                    actionButton
+                }
+            }
+        }
+        .padding(12)
+        .frame(width: 248)
+        .background(bubbleBackdrop)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(
+                    colorScheme == .dark ? Color.white.opacity(0.16) : Color.black.opacity(0.10),
+                    lineWidth: 0.75
+                )
+        )
+    }
+
+    @ViewBuilder
+    private var bubbleBackdrop: some View {
+        if isGlass {
+            PetGlassWindowBackdropView()
+        } else {
+            colorScheme == .dark ? Color(white: 0.12).opacity(0.96) : Color.white.opacity(0.96)
+        }
+    }
+
+    private var iconName: String {
+        switch updater.state {
+        case .readyToRestart: return "arrow.clockwise.circle.fill"
+        case .downloading: return "arrow.down.circle"
+        default: return "sparkles"
+        }
+    }
+
+    private var titleText: String {
+        switch updater.state {
+        case .available(let release):
+            return updater.isSimulated ? "模拟更新 \(release.version.displayString)" : "发现新版本 \(release.version.displayString)"
+        case .downloading(_, let progress):
+            return "正在下载 \(Int((progress * 100).rounded()))%"
+        case .readyToRestart(let release, _):
+            return "\(release.version.displayString) 已就绪"
+        case .failed:
+            return "更新失败"
+        default:
+            return "软件更新"
+        }
+    }
+
+    private var detailText: String {
+        switch updater.state {
+        case .available(let release):
+            if updater.canInstallInPlace && release.zipAssetURL != nil {
+                return "点击立即下载，完成后重启即可自动更新。"
+            }
+            return "点击前往 GitHub 发布页下载新版本。"
+        case .readyToRestart:
+            return "更新包已校验，点击「重启以更新」完成替换。"
+        case .failed(let message):
+            return message
+        default:
+            return ""
+        }
+    }
+
+    @ViewBuilder
+    private var actionButton: some View {
+        switch updater.state {
+        case .available(let release):
+            if updater.canInstallInPlace && release.zipAssetURL != nil {
+                PetActionButton("立即更新", isGlass: isGlass) {
+                    updater.downloadUpdate()
+                }
+            } else {
+                PetActionButton("前往下载", isGlass: isGlass) {
+                    updater.openReleasePage()
+                    onDismiss()
+                }
+            }
+        case .readyToRestart:
+            PetActionButton("重启以更新", isGlass: isGlass) {
+                updater.restartToUpdate()
+                onDismiss()
+            }
+        case .failed:
+            PetActionButton("重试", isGlass: isGlass) {
+                updater.checkForUpdates(userInitiated: true)
+            }
+        default:
+            PetActionButton("关闭", isGlass: isGlass) {
+                onDismiss()
             }
         }
     }

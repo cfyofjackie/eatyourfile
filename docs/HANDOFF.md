@@ -11,7 +11,8 @@
 
 | 路径 | 职责 |
 | --- | --- |
-| `Prototype/main.swift` | 应用入口、桌宠窗口、投喂动画、右键菜单、贴边收起、60Hz 轮询与全局鼠标监听回退 |
+| `Prototype/main.swift` | 应用入口、桌宠窗口、投喂动画、右键菜单、贴边收起、更新气泡面板、60Hz 轮询与全局鼠标监听回退 |
+| `Prototype/AppUpdater.swift` | GitHub Releases 自动检查更新、状态机、后台下载 `.zip`、`/usr/bin/ditto` 解压校验、脱离父进程脚本「重启以更新」与 `--simulate-update` 模拟模式 |
 | `Prototype/ScreenshotStack.swift` | 悬停展开卡片栈、三桶滑动胶囊切换、单卡/批量拖拽 |
 | `Prototype/ScreenshotSelection.swift` | 多选抽屉、`ScreenshotBatchHandle` 批量拖拽把手与缩略图选择 |
 | `Prototype/PetSettings.swift` / `PetSettingsView.swift` | SwiftUI 设置窗口、磁吸刻度滚轮 / 原生下拉选择器、双外观切换 |
@@ -19,7 +20,7 @@
 | `Prototype/ScreenshotLibrary.swift` / `ScreenshotCollection.swift` | 三桶扫描、旧 UUID 截图迁移、废纸篓与撤销恢复（含符号链接与目录边界校验） |
 | `Prototype/ScreenshotImport.swift` / `ScreenshotClipboard.swift` / `ScreenshotThumbnail.swift` | 拖入/FilePromise 导入、剪贴板读取、图片与视频首帧异步缩略图 |
 | `Prototype/IdlePlayback.swift` / `PetWindowPlacement.swift` / `StoredItem.swift` | 12fps 待机动画权重调度、窗口位置、三桶数据模型 |
-| `Prototype/EatYourFile.app/Contents/Info.plist` | 应用元信息与版本号（`0.1.0`） |
+| `Prototype/EatYourFile.app/Contents/Info.plist` | 应用元信息与版本号（`0.1.1`） |
 | `Prototype/EatYourFile.app/Contents/Resources/` | 角色立绘与 2K 透明精灵图帧 |
 | `docs/index.html` + `docs/videos/` | GitHub Pages 自动播放演示页（7 段 H.264 MP4，合计 2.9 MB） |
 | `docs/assets/` | `shot-settings-glass.png` 与 `social-preview.png`（`1280×640`） |
@@ -32,7 +33,7 @@
 mkdir -p Prototype/EatYourFile.app/Contents/MacOS
 
 swiftc -target arm64-apple-macosx14.0 -O -warnings-as-errors \
-  Prototype/main.swift Prototype/ScreenshotStack.swift \
+  Prototype/main.swift Prototype/AppUpdater.swift Prototype/ScreenshotStack.swift \
   Prototype/ScreenshotSelection.swift Prototype/PetSettings.swift \
   Prototype/PetSettingsView.swift Prototype/PetWindowPlacement.swift \
   Prototype/IdlePlayback.swift Prototype/ScreenshotLibrary.swift \
